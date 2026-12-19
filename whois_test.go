@@ -6,6 +6,22 @@ import (
 	"time"
 )
 
+func TestParseResponseExpirationDate(t *testing.T) {
+	for _, tc := range []struct {
+		domain string
+		text   string
+		want   time.Time
+	}{
+		{"example.si", "created:\t2008-10-28\r\nexpire:\t\t2027-10-28\r\n", time.Date(2027, 10, 28, 0, 0, 0, 0, time.UTC)},
+		{"example.si", "expire: 2027-02-29", time.Time{}},
+		{"example.com", "Registry Expiry Date: 2027-10-28T15:04:05Z", time.Date(2027, 10, 28, 15, 4, 5, 0, time.UTC)},
+	} {
+		if got := parseResponse(tc.domain, tc.text).ExpirationDate; !got.Equal(tc.want) {
+			t.Errorf("%s: expiration date = %v, want %v", tc.domain, got, tc.want)
+		}
+	}
+}
+
 func TestClient(t *testing.T) {
 	scenarios := []struct {
 		domain  string
