@@ -135,6 +135,10 @@ func (c *Client) QueryAndParse(domain string) (*Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parseResponse(domain, text), nil
+}
+
+func parseResponse(domain, text string) *Response {
 	response := Response{}
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
@@ -164,11 +168,8 @@ func (c *Client) QueryAndParse(domain string) (*Response, error) {
 				response.ExpirationDate, _ = time.Parse("20060102", strings.ToUpper(value))
 			case strings.HasSuffix(domain, ".cn"):
 				response.ExpirationDate, _ = time.Parse("2006-01-02 15:04:05", strings.ToUpper(value))
-			case strings.HasSuffix(domain, ".mx"):
-				response.ExpirationDate, _ = time.Parse(time.DateOnly, strings.ToUpper(value))
-			case strings.HasSuffix(domain, ".lt"):
-				response.ExpirationDate, _ = time.Parse(time.DateOnly, strings.ToUpper(value))
-			case strings.HasSuffix(domain, ".ro"):
+			case strings.HasSuffix(domain, ".mx"), strings.HasSuffix(domain, ".lt"),
+				strings.HasSuffix(domain, ".ro"), strings.HasSuffix(domain, ".si"):
 				response.ExpirationDate, _ = time.Parse(time.DateOnly, strings.ToUpper(value))
 			case strings.HasSuffix(domain, ".kr"):
 				response.ExpirationDate, _ = time.Parse("2006. 01. 02.", strings.ToUpper(value))
@@ -191,5 +192,5 @@ func (c *Client) QueryAndParse(domain string) (*Response, error) {
 			response.NameServers = append(response.NameServers, value)
 		}
 	}
-	return &response, nil
+	return &response
 }
